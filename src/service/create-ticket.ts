@@ -2,7 +2,7 @@ import { generateId, calculatePriority } from "../utils/utils";
 import { readDatabase, writeDatabase } from "../repository/ticket-repository";
 import { Ticket } from "../types";
 
-export function createTicket(body: any): Ticket | undefined {
+export function createTicket(body: any): Ticket {
     const database = readDatabase();
 
     if (!body.title || !body.requesterId || !body.description || !body.category) {

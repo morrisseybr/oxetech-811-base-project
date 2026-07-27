@@ -3,16 +3,16 @@ import type {  TicketStatus } from "../types";
 import { generateId } from "../utils/utils";
 import { readDatabase, writeDatabase } from "../repository/ticket-repository";
 import { createTicket } from "../service/create-ticket";
-import { getTicketsSummary, updateTicketStatus, enrichTickets, filterTickets} from "../service/ticket-service";
+import { getTickets } from "../service/get-ticket";
+import { getTicketsSummary, updateTicketStatus} from "../service/ticket-service";
 
 const router = Router();
 
 router.get("/tickets", (request, response) => {
-  const database = readDatabase();
-  let tickets = filterTickets(database.tickets, request.query);
-  const result = enrichTickets(tickets, database);
 
-  response.json(result);
+    const tickets = getTickets(request.query);
+
+    response.json(tickets);
 });
 
 router.get("/tickets/summary", (_request, response) => {
@@ -63,8 +63,9 @@ try {
   }
 }
 
-});
+  response.status(500).json({ message: "Erro interno" });
 
+});
 
 router.patch("/tickets/:id/status", (request, response) => {
   const database = readDatabase();
