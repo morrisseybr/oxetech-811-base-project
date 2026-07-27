@@ -1,7 +1,8 @@
 import { Router } from "express";
-import type { Ticket, TicketStatus } from "../types";
-import { generateId, calculatePriority } from "../utils/utils";
+import type {  TicketStatus } from "../types";
+import { generateId } from "../utils/utils";
 import { readDatabase, writeDatabase } from "../repository/ticket-repository";
+import { createTicket } from "../service/create-ticket";
 import { getTicketsSummary, updateTicketStatus, enrichTickets, filterTickets} from "../service/ticket-service";
 
 const router = Router();
@@ -43,44 +44,26 @@ router.get("/tickets/:id", (request, response) => {
 });
 
 router.post("/tickets", (request, response) => {
-  const database = readDatabase();
   const body = request.body;
 
-  if (!body.title || !body.description || !body.category || !body.requesterId) {
-    response.status(400).json({
-      message: "Campos obrigatorios ausentes",
-      required: ["title", "description", "category", "requesterId"],
-      received: body,
-    });
-    return;
-  }
+try {
 
-  const user = database.users.find((item) => item.id === body.requesterId);
-  if (!user) {
-    response.status(400).json({ message: "Solicitante invalido" });
-    return;
-  }
-
-  const now = new Date().toISOString();
-  const ticket: Ticket = {
-    id: generateId("ticket"),
-    title: body.title,
-    description: body.description,
-    category: body.category,
-    requesterId: body.requesterId,
-    assignedToId: body.assignedToId,
-    status: "open",
-    priority: calculatePriority(body.category, body.description),
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  database.tickets.push(ticket);
-  writeDatabase(database);
-
+  const ticket = createTicket(body);
   response.status(201).json(ticket);
-});
 
+} catch (error: any) {
+  if (error.message === "INVALID_REQUESTER") {
+    response.status(400).json({ message: "Solicitante inválido" });
+    return;
+  }
+  
+  if (error.message === "REQUIRED_FIELDS") {
+    response.status(400).json({ message: "Campos obrigatórios ausentes" });
+    return;
+  }
+}
+
+});
 
 
 router.patch("/tickets/:id/status", (request, response) => {

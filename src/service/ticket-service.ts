@@ -86,3 +86,4 @@ export function updateTicketStatus(
   writeDatabase(database);
   return ticket;
 }
+
