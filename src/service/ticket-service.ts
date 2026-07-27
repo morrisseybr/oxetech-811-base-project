@@ -1,5 +1,3 @@
-import { generateId} from "../utils/utils";
-import { writeDatabase } from "../repository/ticket-repository";
 import type { Database, Ticket, TicketStatus } from "../types";
 
 export function filterTickets(tickets: Ticket[], query: any): Ticket[] {
@@ -54,36 +52,4 @@ export function getTicketsSummary(tickets: Ticket[]) {
   );
 }
 
-export function updateTicketStatus(
-
-  database: Database,
-  ticketId: string,
-  newStatus: TicketStatus,
-  authorId?: string,
-  comment?: string
-  ): Ticket {
-  const ticket = database.tickets.find(item => item.id === ticketId);
-  if (!ticket) throw new Error("NOT_FOUND");
-
-  const allowedStatuses: TicketStatus[] = ["open", "in_progress", "resolved", "closed"];
-  if (!allowedStatuses.includes(newStatus)) throw new Error("INVALID_STATUS");
-
-  if (newStatus === "closed" && !comment) throw new Error("COMMENT_REQUIRED");
-
-  ticket.status = newStatus;
-  ticket.updatedAt = new Date().toISOString();
-
-  if (comment) {
-  database.comments.push({
-    id: generateId("comment"),
-    ticketId: ticket.id,
-    authorId: authorId || ticket.requesterId,
-    message: comment,
-    createdAt: new Date().toISOString(),
-  });
-  }
-
-  writeDatabase(database);
-  return ticket;
-}
 

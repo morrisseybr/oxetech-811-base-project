@@ -4,7 +4,8 @@ import { readDatabase} from "../repository/ticket-repository";
 import { createTicket } from "../service/create-ticket";
 import { getTickets } from "../service/get-ticket";
 import { createComment } from "../service/commet-ticket";
-import { getTicketsSummary, updateTicketStatus} from "../service/ticket-service";
+import { updateTicket } from "../service/update-ticket";
+import { getTicketsSummary} from "../service/ticket-service";
 
 const router = Router();
 
@@ -56,40 +57,35 @@ router.post("/tickets", (request, response) => {
     if (error.message === "INVALID_REQUESTER") {
       response.status(400).json({ message: "Solicitante inválido" });
       return;
-    }
-    
-    if (error.message === "REQUIRED_FIELDS") {
+    }else if (error.message === "REQUIRED_FIELDS") {
       response.status(400).json({ message: "Campos obrigatórios ausentes" });
       return;
+    }else{
+        response.status(500).json({ message: "Erro interno" });
     }
+
   }
-
-    response.status(500).json({ message: "Erro interno" });
-
 });
 
 router.patch("/tickets/:id/status", (request, response) => {
-  const database = readDatabase();
 
   try {
-    const ticket = updateTicketStatus(
-      database,
-      request.params.id,
-      request.body.status as TicketStatus,
-      request.body.authorId,
-      request.body.comment
-    );
-    response.json(ticket);
+
+      const ticket = updateTicket(request.params.id, request.body);
+      response.json(ticket);
+
   } catch (error: any) {
-    if (error.message === "NOT_FOUND") {
-      response.status(404).json({ message: "Ticket não encontrado" });
-    } else if (error.message === "INVALID_STATUS") {
-      response.status(400).json({ message: "Status inválido" });
-    } else if (error.message === "COMMENT_REQUIRED") {
-      response.status(400).json({ message: "Informe um comentário para fechar o chamado" });
-    } else {
-      response.status(500).json({ message: "Erro interno" });
-    }
+
+      if (error.message === "NOT_FOUND") {
+        response.status(404).json({ message: "Ticket não encontrado" });
+      } else if (error.message === "INVALID_STATUS") {
+        response.status(400).json({ message: "Status inválido" });
+      } else if (error.message === "COMMENT_REQUIRED") {
+        response.status(400).json({ message: "Informe um comentário para fechar o chamado" });
+      } else {
+        response.status(500).json({ message: "Erro interno" });
+      }
+
   }
 });
 
@@ -106,16 +102,13 @@ router.post("/tickets/:id/comments", (request, response) => {
       if (error.message === "TICKET_NOT_FOUND") {
         response.status(404).json({ message: "Ticket não encontrado" });
         return;
-      }
-      
-      if (error.message === "REQUIRED_FIELDS") {
+      }else if (error.message === "REQUIRED_FIELDS") {
         response.status(400).json({ message: "Campos obrigatórios ausentes" });
         return;
+      }else{
+        response.status(500).json({ message: "Erro interno" });
       }
 
-
-      response.status(500).json({ message: "Erro interno" });
-    
   }
 });
 
