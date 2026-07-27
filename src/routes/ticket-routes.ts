@@ -1,11 +1,11 @@
 import { Router } from "express";
-import type {  TicketStatus } from "../types";
 import { readDatabase} from "../repository/ticket-repository";
 import { createTicket } from "../service/create-ticket";
 import { getTickets } from "../service/get-ticket";
 import { createComment } from "../service/commet-ticket";
 import { updateTicket } from "../service/update-ticket";
-import { getTicketsSummary} from "../service/ticket-service";
+import { getSummary } from "../service/summary-ticket"
+
 
 const router = Router();
 
@@ -17,9 +17,10 @@ router.get("/tickets", (request, response) => {
 });
 
 router.get("/tickets/summary", (_request, response) => {
-  const database = readDatabase();
-  const summary = getTicketsSummary(database.tickets);
+  
+  const summary = getSummary();
   response.json(summary);
+
 });
 
 
