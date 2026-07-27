@@ -1,14 +1,6 @@
-import fs from "node:fs";
-import path from "node:path";
 import { generateId} from "../utils/utils";
+import { writeDatabase } from "../repository/ticket-repository";
 import type { Database, Ticket, TicketStatus } from "../types";
-
-const dataFile = process.env.DATA_FILE || "data/db.json";
-const databasePath = path.resolve(process.cwd(), dataFile);
-
-function writeDatabase(database: Database) {
-  fs.writeFileSync(databasePath, JSON.stringify(database, null, 2));
-}
 
 export function filterTickets(tickets: Ticket[], query: any): Ticket[] {
   let result = tickets;
