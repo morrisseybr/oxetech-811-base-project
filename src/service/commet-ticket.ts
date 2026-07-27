@@ -2,7 +2,7 @@ import { generateId } from "../utils/utils";
 import { readDatabase, writeDatabase } from "../repository/ticket-repository";
 import { TicketComment } from "../types";
 
-export function createComment(ticketId: string, body: any): TicketComment{
+export function createComment(ticketId: string, body: any): TicketComment {
     const database = readDatabase();
     const ticket = database.tickets.find((item) => item.id === ticketId);
     

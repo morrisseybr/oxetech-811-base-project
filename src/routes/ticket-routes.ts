@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { readDatabase} from "../repository/ticket-repository";
+import { getTicket } from "../service/get-ticket";
 import { createTicket } from "../service/create-ticket";
-import { getTickets } from "../service/get-ticket";
+import { listTickets } from "../service/list-ticket";
 import { createComment } from "../service/commet-ticket";
 import { updateTicket } from "../service/update-ticket";
 import { getSummary } from "../service/summary-ticket"
@@ -11,7 +11,7 @@ const router = Router();
 
 router.get("/tickets", (request, response) => {
 
-    const tickets = getTickets(request.query);
+    const tickets = listTickets(request.query);
 
     response.json(tickets);
 });
@@ -25,24 +25,18 @@ router.get("/tickets/summary", (_request, response) => {
 
 
 router.get("/tickets/:id", (request, response) => {
-  const database = readDatabase();
-  const ticket = database.tickets.find((item) => item.id === request.params.id);
 
-  if (!ticket) {
-    response.status(404).json({ error: "Ticket nao encontrado", id: request.params.id });
-    return;
+  try {
+    const ticket = getTicket(request.params.id);
+    response.json(ticket);
+  } catch (error: any) {
+    if (error.message === "TICKET_NOT_FOUND") {
+      response.status(404).json({ message: "Ticket não encontrado" });
+    } else {
+      response.status(500).json({ message: "Erro interno" });
+    }
   }
 
-  const requester = database.users.find((user) => user.id === ticket.requesterId);
-  const assigned = database.users.find((user) => user.id === ticket.assignedToId);
-  const comments = database.comments
-    .filter((comment) => comment.ticketId === ticket.id)
-    .map((comment) => ({
-      ...comment,
-      author: database.users.find((user) => user.id === comment.authorId),
-    }));
-
-  response.json({ ...ticket, requester, assigned, comments });
 });
 
 router.post("/tickets", (request, response) => {

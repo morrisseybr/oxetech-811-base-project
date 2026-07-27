@@ -1,9 +1,21 @@
-import { enrichTickets, filterTickets} from "../service/ticket-service";
 import { readDatabase} from "../repository/ticket-repository";
 
-export function getTickets(query?: any){
+export function getTicket(ticketId: string){
     const database = readDatabase();
-    let tickets = filterTickets(database.tickets, query);
-    const result = enrichTickets(tickets, database);
-    return result;
+    const ticket = database.tickets.find((item) => item.id === ticketId);
+
+    if (!ticket) {
+    throw new Error("TICKET_NOT_FOUND");
+    }
+
+    const requester = database.users.find((user) => user.id === ticket.requesterId);
+    const assigned = database.users.find((user) => user.id === ticket.assignedToId);
+    const comments = database.comments
+    .filter((comment) => comment.ticketId === ticket.id)
+    .map((comment) => ({
+        ...comment,
+        author: database.users.find((user) => user.id === comment.authorId),
+    }));
+
+    return { ...ticket, requester, assigned, comments };
 }
