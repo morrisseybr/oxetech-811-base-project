@@ -1,9 +1,9 @@
 import { Router } from "express";
 import type {  TicketStatus } from "../types";
-import { generateId } from "../utils/utils";
-import { readDatabase, writeDatabase } from "../repository/ticket-repository";
+import { readDatabase} from "../repository/ticket-repository";
 import { createTicket } from "../service/create-ticket";
 import { getTickets } from "../service/get-ticket";
+import { createComment } from "../service/commet-ticket";
 import { getTicketsSummary, updateTicketStatus} from "../service/ticket-service";
 
 const router = Router();
@@ -46,24 +46,25 @@ router.get("/tickets/:id", (request, response) => {
 router.post("/tickets", (request, response) => {
   const body = request.body;
 
-try {
+  try {
 
-  const ticket = createTicket(body);
-  response.status(201).json(ticket);
+    const ticket = createTicket(body);
+    response.status(201).json(ticket);
 
-} catch (error: any) {
-  if (error.message === "INVALID_REQUESTER") {
-    response.status(400).json({ message: "Solicitante inválido" });
-    return;
+  } catch (error: any) {
+
+    if (error.message === "INVALID_REQUESTER") {
+      response.status(400).json({ message: "Solicitante inválido" });
+      return;
+    }
+    
+    if (error.message === "REQUIRED_FIELDS") {
+      response.status(400).json({ message: "Campos obrigatórios ausentes" });
+      return;
+    }
   }
-  
-  if (error.message === "REQUIRED_FIELDS") {
-    response.status(400).json({ message: "Campos obrigatórios ausentes" });
-    return;
-  }
-}
 
-  response.status(500).json({ message: "Erro interno" });
+    response.status(500).json({ message: "Erro interno" });
 
 });
 
@@ -93,33 +94,29 @@ router.patch("/tickets/:id/status", (request, response) => {
 });
 
 router.post("/tickets/:id/comments", (request, response) => {
-  const database = readDatabase();
-  const ticket = database.tickets.find((item) => item.id === request.params.id);
   const body = request.body;
 
-  if (!ticket) {
-    response.status(404).json({ error: "Ticket nao encontrado" });
-    return;
+  try {
+
+      const comment = createComment(request.params.id, body);
+      response.status(201).json(comment);
+
+  } catch (error: any) {
+
+      if (error.message === "TICKET_NOT_FOUND") {
+        response.status(404).json({ message: "Ticket não encontrado" });
+        return;
+      }
+      
+      if (error.message === "REQUIRED_FIELDS") {
+        response.status(400).json({ message: "Campos obrigatórios ausentes" });
+        return;
+      }
+
+
+      response.status(500).json({ message: "Erro interno" });
+    
   }
-
-  if (!body.message || !body.authorId) {
-    response.status(400).json({ error: "Comentario e autor sao obrigatorios" });
-    return;
-  }
-
-  const comment = {
-    id: generateId("comment"),
-    ticketId: ticket.id,
-    authorId: body.authorId,
-    message: body.message,
-    createdAt: new Date().toISOString(),
-  };
-
-  database.comments.push(comment);
-  ticket.updatedAt = new Date().toISOString();
-  writeDatabase(database);
-
-  response.status(201).json(comment);
 });
 
 export default router;
