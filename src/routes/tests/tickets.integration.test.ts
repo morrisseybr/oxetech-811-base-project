@@ -65,7 +65,7 @@ const noopMailer: Mailer = {
   },
 };
 
-function buildApp() {
+function buildApp(): any {
   const users: User[] = [
     {
       id: "user_ana",
@@ -86,7 +86,7 @@ function buildApp() {
 
 // Faz login e devolve um agente do supertest que guarda o cookie de sessao,
 // da mesma forma que o Postman/Bruno fariam automaticamente entre requisicoes.
-async function login(app: ReturnType<typeof buildApp>) {
+async function login(app: any) {
   const agent = request.agent(app);
   const response = await agent
     .post("/api/auth/login")
