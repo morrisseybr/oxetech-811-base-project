@@ -1,4 +1,5 @@
-import type { Database, Ticket } from "../types";
+import type { Ticket } from "../core/Ticket";
+import type { Database } from "../types/types";
 
 export function filterTickets(tickets: Ticket[], query: any): Ticket[] {
   let result = tickets;

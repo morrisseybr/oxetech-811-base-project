@@ -1,6 +1,6 @@
 import { generateId, calculatePriority } from "../utils/utils";
 import { readDatabase, writeDatabase } from "../repository/ticket-repository";
-import { Ticket } from "../types";
+import type { Ticket } from "../core/Ticket";
 
 export function createTicket(body: any): Ticket {
     const database = readDatabase();

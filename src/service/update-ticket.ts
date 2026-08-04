@@ -1,7 +1,7 @@
 import { readDatabase } from "../repository/ticket-repository";
 import { generateId} from "../utils/utils";
 import { writeDatabase } from "../repository/ticket-repository";
-import type { Ticket, TicketStatus } from "../types";
+import type { Ticket, TicketStatus } from "../core/Ticket";
 
 export function updateTicket(ticketId: string, body: { status: TicketStatus; authorId?: string; comment?: string }): Ticket {
     const database = readDatabase();
