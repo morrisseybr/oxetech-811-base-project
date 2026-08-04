@@ -1,3 +1,5 @@
+import type { TicketCategory } from "./ticket.constants";
+
 export type TicketStatus = "open" | "in_progress" | "resolved" | "closed";
 
 export type TicketPriority = "low" | "medium" | "high" | "urgent";
@@ -12,6 +14,8 @@ export interface User {
   password: string;
 }
 
+export type SanitizedUser = Omit<User, "password">;
+
 export interface TicketComment {
   id: string;
   ticketId: string;
@@ -20,11 +24,21 @@ export interface TicketComment {
   createdAt: string;
 }
 
+export interface AuditLog {
+  id: string;
+  ticketId: string;
+  userId: string;
+  action: string;
+  oldValue?: string;
+  newValue?: string;
+  createdAt: string;
+}
+
 export interface Ticket {
   id: string;
   title: string;
   description: string;
-  category: string;
+  category: TicketCategory;
   status: TicketStatus;
   priority: TicketPriority;
   requesterId: string;
